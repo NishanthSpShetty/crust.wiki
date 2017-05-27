@@ -1,15 +1,15 @@
-Welcome to the crust wiki!
-## CRUST
-### C/C++ to Rust Transpiler
+# CRUST
+
+## C/C++ to Rust Transpiler
 
 C++ is a system programming language widely used in development of operating system,  firmwares, device drivers and in some application development. Major drawback with C++ or any other system programming language is memory safety, null pointers and dangling pointers, which are very dangerous if not handled properly by the programmer. The new programming language *Rust* is system programming language provides the safe and secure programming with highly enforced compiler restrictions with zero cost abstraction.
 
-------------------------------------------------------------------------
+---
 
 This tool is intended to translate existing C++ code base into Rust with less effort.
 May require manual lookup or minute edit to the translated code.
 
-------------------------------------------------------------------------
+---
 
 ## Usage
 
@@ -42,7 +42,9 @@ Invoking Parser ........        :DONE
 Rust equivalent of source of `examples/prog.cpp` is generated successfully, View the rust code in file : ./examples/pro
 g.rs
 ```
-------------------------------------------------------------------------
+
+---
+
 Alternatively, you may generate an executable similar to C executable as follows:
 
 `cargo build --release`
@@ -50,10 +52,22 @@ Alternatively, you may generate an executable similar to C executable as follows
 This generates an executable, `/target/release/crust` which can be moved anywhere and run anytime using:
 `./crust`
 
-------------------------------------------------------------------------
+While executing this binary, the following options are available:
 
+```
+Options:
+    -s, --strict        Strict mode (immutable)
+    -p, --project-name  Cargo project name
+    -h, --help          show this help message
+```
 
-### Implementation details
+Note that if the strict options are not applied, it implies loose mode.
+
+Same options are available using the `cargo build --` command. Options to CRUST must be entered after the `--`, while options to cargo must be entered before the `--`. It's just easier to use the executable.
+
+---
+
+## Implementation details
 
 On a broad scale, there are two parts to the Transpiler: The Lexer and The Parser. The Lexer is quite generic and is built primarily using Rust’s ‘match’ construct and regex which is an abstraction over a DFA. Since this part of the Transpiler is fairly common, there is not much to be said about it. It takes in syntactically correct C/C++ code, tokenizes it, creates lexemes and adds it to a symbol table. We would rather focus our attention on the second part of the Transpiler, which is the Parser.The Parser is a Recursive Descent Parser that has been completely redesigned for modularity, and ease of debugging and testing.
 
@@ -65,12 +79,12 @@ We have devised a new and efficient method to construct compilers in what we cal
 
 Lastly, we have provided the user with two different translation schemes, which is handled by the Mutability Analyzer. Rust variables may either be mutable or immutable, depending on whether they need to be allowed to be modified. This is a safety feature of Rust to prevent accidental modification of variables that must not be modified. On attempting to mutate an immutable variable, compile-time errors are generated.
 
---------------------------------------------------------------------------------------
+---
 
 ## The Nano Parser Methodology
 The Nano-Parser Methodology used in the design of CRUST makes the parser elegant and simple. We define the method simply as follows: “A parser composed of several tiny, self-contained and well-defined parsers, capable of recognizing a single construct, all controlled by one main parser (GCI)”.
 
-    The GCI will identify a construct (through its grammar) from a given valid input and determine which Nano-Parser to call. As an example, if the GCI recognizes a “for” construct, it immediately calls the “for nano-parser”, which can parse only a “for” construct. Taking this one level deeper, if the “for” nano-parser finds a “if” construct during its parsing, it calls the “if nano-parser” and so on.
+The GCI will identify a construct (through its grammar) from a given valid input and determine which Nano-Parser to call. As an example, if the GCI recognizes a “for” construct, it immediately calls the “for nano-parser”, which can parse only a “for” construct. Taking this one level deeper, if the “for” nano-parser finds a “if” construct during its parsing, it calls the “if nano-parser” and so on.
 
 In CRUST, and indeed any parser, this recursion is an elegant definition, leading to recursive translation based on the given input. Counter intuitively, this is a far more efficient method than an iterative one.
 There are several advantages that accompany the use of the Nano-Parser Methodology.
